@@ -1,0 +1,23 @@
+<Page xmlns="http://schemas.nativescript.org/tns.xsd" navigatingTo="onNavigatingTo">
+  <ActionBar title="AgentConnect 007 - Connecté" />
+  <StackLayout class="p-20" spacing="8">
+    <Label text="Nom:" />
+    <Label text="{{ name }}" class="h2" />
+
+    <Label text="DA:" />
+    <Label text="{{ da }}" class="h2" />
+
+    <Label text="Groupe:" />
+    <Label text="{{ group }}" />
+
+    <Label text="Programme:" />
+    <Label text="{{ program }}" />
+
+    <Label text="Code secret:" />
+    <Label text="{{ code_secret }}" class="h1 text-center" />
+
+    <Label text="{{ error }}" class="error" visibility="{{ error ? 'visible' : 'collapsed' }}" />
+
+    <Button text="Se déconnecter" tap="onLogout" class="btn" />
+  </StackLayout>
+</Page>

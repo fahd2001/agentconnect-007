@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "target": "ES2018",
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "noEmitOnError": true,
+    "skipLibCheck": true,
+    "strict": false,
+    "esModuleInterop": true,
+    "lib": ["ES2018", "DOM"]
+  },
+  "exclude": [
+    "node_modules",
+    "platforms",
+    "builds"
+  ],
+  "compileOnSave": false
+}
