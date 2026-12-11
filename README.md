@@ -7,6 +7,8 @@ Application multiplateforme (Android / iOS) qui authentifie un utilisateur aupr�
 
 > Projet individuel — cours de programmation mobile multiplateforme, hiver 2026.
 
+**[▶ Essayer la simulation web](https://fahd2001.github.io/agentconnect-007/)** · les écrans de l'app recréés dans le navigateur, API simulée (`demo/index.html`)
+
 ## Fonctionnalités
 
 - Connexion par identifiant et mot de passe
