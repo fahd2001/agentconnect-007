@@ -1,0 +1,45 @@
+﻿@import '@nativescript/theme/css/core.css';
+@import '@nativescript/theme/css/default.css';
+/* Global theme to keep captures consistent with the code */
+Page {
+  background-color: #0b1221;
+  color: #e6eefc;
+}
+
+ActionBar {
+  background-color: #0d2a4d;
+  color: #ffffff;
+}
+
+/* Spacing helpers */
+.p-20 { padding: 20; }
+
+/* Typography */
+.h1 { font-size: 24; font-weight: 700; }
+.h2 { font-size: 18; font-weight: 600; }
+.text-center { text-align: center; }
+
+/* Buttons */
+.btn { padding: 10 16; border-radius: 6; }
+.btn-primary, .-primary {
+  background-color: #1e5bc6;
+  color: #ffffff;
+}
+
+/* Inputs */
+TextField {
+  background-color: #162338;
+  color: #e6eefc;
+  border-color: #274060;
+  border-width: 1;
+  border-radius: 6;
+  padding: 8 10;
+}
+
+/* Messages */
+.error { color: #ff4d4f; font-weight: 600; margin-top: 8; }
+.info { color: #15b097; font-weight: 500; margin-top: 8; }
+
+Button.-primary {
+  font-size: 18;
+}

@@ -1,0 +1,16 @@
+<Page xmlns="http://schemas.nativescript.org/tns.xsd" navigatingTo="onNavigatingTo">
+  <ActionBar title="AgentConnect 007 - Connexion" />
+  <StackLayout class="p-20" spacing="10">
+    <Label text="DA" />
+    <TextField id="da" text="{{ da }}" keyboardType="number" autocorrect="false" autocapitalizationType="none" />
+
+    <Label text="Mot de passe" />
+    <TextField id="password" text="{{ password }}" secure="true" autocorrect="false" autocapitalizationType="none" />
+
+    <Button text="Se connecter" tap="onLogin" class="btn btn-primary" />
+
+    <Label text="{{ error }}" class="error" visibility="{{ error ? 'visible' : 'collapsed' }}" textWrap="true" />
+
+    <Label text="{{ info }}" class="info" visibility="{{ info ? 'visible' : 'collapsed' }}" textWrap="true" />
+  </StackLayout>
+</Page>
