@@ -1,20 +1,15 @@
-import { EventData, Frame, Page } from '@nativescript/core';
+import { EventData, NavigatedData, Page } from '@nativescript/core';
 import { LoginViewModel } from './login-view-model';
 
-export function onNavigatingTo(args: EventData) {
+export function onNavigatingTo(args: NavigatedData) {
   const page = <Page>args.object;
-  const vm = new LoginViewModel(page);
-  page.bindingContext = vm;
-
-  // show session expired message if passed in context
-  const ctx: any = (args as any).context;
-  if (ctx && ctx.msg) {
-    vm.set('info', ctx.msg);
-  }
+  // Le contexte de navigation se lit sur la page (page.navigationContext), pas sur l'événement :
+  // c'est ce qui permet d'afficher « Session expirée » après un 401 sur l'écran connecté.
+  const ctx = page.navigationContext as { msg?: string } | undefined;
+  page.bindingContext = new LoginViewModel(ctx?.msg);
 }
 
 export function onLogin(args: EventData) {
-  const page = (<Page>args.object).page || (args.object as any);
-  const vm = <LoginViewModel>page.bindingContext;
-  vm.onLogin();
+  const page = (<any>args.object).page as Page;
+  (<LoginViewModel>page.bindingContext).onLogin();
 }

@@ -1,59 +1,55 @@
 import { Observable, Frame } from '@nativescript/core';
-import api from '../services/api';
+import api, { MeResponse } from '../services/api';
+import { friendlyError, validateCredentials } from '../services/rules';
 
 export class LoginViewModel extends Observable {
-  constructor(private page?: any) {
+  constructor(message?: string) {
     super();
     this.set('da', '');
     this.set('password', '');
     this.set('error', '');
-    this.set('info', '');
+    this.set('info', message || '');
     this.set('loading', false);
 
-    // On construct, if token exists, try to call /me/ and navigate
-    const token = api.getToken();
-    if (token) {
+    // Jeton déjà enregistré : on vérifie la session une seule fois, puis on transmet le profil
+    // à l'écran suivant (il n'a pas besoin de rappeler /me).
+    if (!message && api.getToken()) {
       this.set('info', 'Vérification de la session...');
+      this.set('loading', true);
       api
         .me()
-        .then(() => {
-          Frame.topmost().navigate({ moduleName: 'connected/connected-page', clearHistory: true });
+        .then((profile) => this.goToConnected(profile))
+        .catch((err) => {
+          this.set('info', err.status === 401 ? 'Session expirée' : '');
+          if (err.status !== 401) this.set('error', friendlyError(err, 'profile'));
         })
-          .catch(() => {
-            // token invalid -> cleared by api
-            // Show explicit message as requested by the exam instructions
-            this.set('info', 'Session expirée');
-          });
+        .finally(() => this.set('loading', false));
     }
   }
 
+  private goToConnected(profile?: MeResponse) {
+    Frame.topmost().navigate({ moduleName: 'connected/connected-page', clearHistory: true, context: { profile } });
+  }
+
   public async onLogin() {
+    if (this.get('loading')) return; // un deuxième appui pendant la requête est ignoré
     this.set('error', '');
     this.set('info', '');
 
     const da = (this.get('da') || '').toString().trim();
     const password = (this.get('password') || '').toString();
-
-    if (!da) {
-      this.set('error', 'Le DA est requis.');
-      return;
-    }
-    if (!password) {
-      this.set('error', 'Le mot de passe est requis.');
+    const invalid = validateCredentials(da, password);
+    if (invalid) {
+      this.set('error', invalid);
       return;
     }
 
     this.set('loading', true);
     try {
       await api.login(da, password);
-      // navigate to connected
-      Frame.topmost().navigate({ moduleName: 'connected/connected-page', clearHistory: true });
+      this.goToConnected();
     } catch (err: any) {
-      if (err.status === 401) {
-        this.set('error', 'DA ou mot de passe incorrect.');
-      } else {
-        this.set('error', err.message || 'Erreur lors de la connexion.');
-      }
+      this.set('error', friendlyError(err, 'login'));
     } finally {
       this.set('loading', false);
     }
