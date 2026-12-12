@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentConnect 007 — Simulation web</title>
+<style>
+  /* Couleurs reprises de app/app.css du projet NativeScript */
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,"Segoe UI",Roboto,sans-serif;background:#e9eef6;color:#172031}
+  .banner{background:#fff7e0;border-bottom:1px solid #f0d58a;font-size:14px;padding:10px 16px;text-align:center}
+  .banner a{font-weight:600;color:#1e5bc6}
+  .layout{max-width:1060px;margin:32px auto;padding:0 16px;display:grid;grid-template-columns:360px 1fr;gap:40px;align-items:start}
+  .phone{width:360px;height:720px;border-radius:44px;background:#1c1c1e;padding:14px;box-shadow:0 30px 60px -30px rgba(0,0,0,.5)}
+  .screen{width:100%;height:100%;border-radius:32px;overflow:hidden;background:#0b1221;color:#e6eefc;display:flex;flex-direction:column;position:relative}
+  .notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:16px;height:16px;border-radius:50%;background:#000}
+  .actionbar{background:#0d2a4d;color:#fff;padding:40px 20px 14px;font-weight:600;font-size:17px}
+  .page{padding:20px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .page[hidden]{display:none}
+  .page label{font-size:15px}
+  .page input{background:#162338;color:#e6eefc;border:1px solid #274060;border-radius:6px;padding:10px;font-size:16px}
+  .btn{padding:12px 16px;border-radius:6px;border:none;font-size:17px;cursor:pointer;background:#2a3b57;color:#fff;margin-top:6px}
+  .btn-primary{background:#1e5bc6}
+  .btn:disabled{opacity:.6}
+  .error{color:#ff4d4f;font-weight:600;margin-top:8px;font-size:15px}
+  .info{color:#15b097;font-weight:500;margin-top:8px;font-size:15px}
+  .k{font-size:14px;color:#9fb3d1;margin-top:4px}
+  .h2{font-size:18px;font-weight:600}
+  .h1{font-size:26px;font-weight:700;text-align:center;letter-spacing:.12em;color:#15b097;margin:6px 0 10px}
+  input:focus-visible,button:focus-visible{outline:2px solid #15b097;outline-offset:2px}
+  aside h1{font-size:30px;margin:0 0 8px}
+  aside p{color:#4a5568;margin:0 0 16px;max-width:60ch}
+  .creds{background:#fff;border:1px solid #d5dde9;border-radius:10px;padding:14px 16px;margin-bottom:16px}
+  .creds code{background:#eef2f8;padding:2px 6px;border-radius:4px}
+  .tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+  .tools button{padding:9px 14px;border-radius:8px;border:1px solid #b9c5d8;background:#fff;cursor:pointer;font-size:14px}
+  .tools button[aria-pressed="true"]{background:#172031;color:#fff;border-color:#172031}
+  .net{background:#0b1221;color:#cfe0ff;border-radius:10px;padding:14px 16px;font:13px/1.6 ui-monospace,Consolas,monospace;min-height:220px;max-height:340px;overflow:auto;list-style:none;margin:0}
+  .net .s2{color:#4ade80}.net .s4{color:#f87171}.net .m{color:#93c5fd}.net .n{color:#7d8aa3}
+  @media (max-width:860px){.layout{grid-template-columns:1fr;justify-items:center}.phone{width:330px;height:660px}}
+</style>
+</head>
+<body>
+<div class="banner">Simulation web de l'application mobile NativeScript : l'API est simulée dans votre navigateur. <a href="https://github.com/fahd2001/agentconnect-007">Voir le code source</a></div>
+
+<div class="layout">
+  <div class="phone" aria-label="Simulation du téléphone">
+    <div class="screen">
+      <div class="notch"></div>
+      <div class="actionbar" id="title">AgentConnect 007 - Connexion</div>
+
+      <form class="page" id="login" novalidate>
+        <label for="da">DA</label>
+        <input id="da" inputmode="numeric" maxlength="7" placeholder="7 chiffres" autocomplete="off">
+        <label for="pw">Mot de passe</label>
+        <input id="pw" type="password" autocomplete="off">
+        <button class="btn btn-primary" id="loginBtn">Se connecter</button>
+        <div class="error" id="err" hidden></div>
+        <div class="info" id="info" hidden></div>
+      </form>
+
+      <div class="page" id="connected" hidden>
+        <div class="info" id="loadingMsg" hidden>Chargement du profil...</div>
+        <div class="k">Nom:</div><div class="h2" id="name"></div>
+        <div class="k">DA:</div><div class="h2" id="daOut"></div>
+        <div class="k">Groupe:</div><div id="group"></div>
+        <div class="k">Programme:</div><div id="program"></div>
+        <div class="k">Code secret:</div><div class="h1" id="code"></div>
+        <div class="error" id="profileErr" hidden></div>
+        <button class="btn" id="refresh">Actualiser</button>
+        <button class="btn" id="logout">Se déconnecter</button>
+      </div>
+    </div>
+  </div>
+
+  <aside>
+    <h1>AgentConnect 007</h1>
+    <p>Une application Android et iOS qui s'authentifie auprès d'une API protégée. Le jeton est envoyé en en-tête Bearer à chaque requête, gardé entre deux lancements, et effacé dès que l'API répond 401.</p>
+    <div class="creds">Compte de démonstration : DA <code>1234567</code> · mot de passe <code>demo</code></div>
+    <div class="tools">
+      <button type="button" id="expire">Simuler l'expiration du jeton</button>
+      <button type="button" id="relaunch">Relancer l'application</button>
+      <button type="button" id="offline" aria-pressed="false">Couper le réseau</button>
+    </div>
+    <ul class="net" id="net" aria-live="polite"><li class="n">Requêtes envoyées par services/api.ts…</li></ul>
+  </aside>
+</div>
+
+<script>
+(function(){
+  var TOKEN_KEY='agent007_token'; // même clé que ApplicationSettings dans services/api.ts
+  var DEMO={da:'1234567',password:'demo'};
+  var STUDENT={da:'1234567',name:'Agent Démo',group:'Démo',program:'Programmation mobile multiplateforme',code_secret:'DEMO-007'};
+  var serverValidToken=null, offline=false;
+  var $=function(id){return document.getElementById(id)};
+  var net=$('net'), started=false;
+
+  function store(){try{return window.localStorage}catch(e){return null}}
+  function getToken(){var s=store();return s?s.getItem(TOKEN_KEY):null}
+  function saveToken(t){var s=store();if(s)s.setItem(TOKEN_KEY,t)}
+  function clearToken(){var s=store();if(s)s.removeItem(TOKEN_KEY)}
+  // État du « serveur » simulé : partagé entre les onglets, comme un vrai serveur.
+  var SERVER_KEY='agent007_server_token';
+  function readServerToken(){try{return localStorage.getItem(SERVER_KEY)}catch(e){return serverValidToken}}
+  function setServerToken(t){serverValidToken=t;try{t?localStorage.setItem(SERVER_KEY,t):localStorage.removeItem(SERVER_KEY)}catch(e){}}
+  serverValidToken=readServerToken();
+
+  // Mêmes règles que app/services/rules.ts
+  function validateCredentials(da,pw){
+    if(!da)return 'Le DA est requis.';
+    if(!/^\d{7}$/.test(da))return 'Le DA doit contenir 7 chiffres.';
+    if(!pw)return 'Le mot de passe est requis.';
+    return null;
+  }
+  function friendlyError(err,context){
+    if(err.name==='AbortError')return 'Le serveur met trop de temps à répondre. Réessayez.';
+    if(err.status===401)return context==='login'?'DA ou mot de passe incorrect.':'Session expirée';
+    if(err.status===undefined)return 'Pas de connexion Internet. Vérifiez votre réseau.';
+    return context==='login'?'Erreur lors de la connexion.':'Erreur lors de la récupération du profil.';
+  }
+  function maskToken(t){return t.length<=8?'••••':t.slice(0,6)+'…'}
+
+  function line(method,path,status,extra){
+    if(!started){net.innerHTML='';started=true}
+    var li=document.createElement('li');
+    var st=status===null?'<span class="s4">échec réseau</span>':'<span class="'+(status<400?'s2':'s4')+'">'+status+'</span>';
+    li.innerHTML='<span class="m">'+method+'</span> '+path+(extra?' <span class="n">'+extra+'</span>':'')+' → '+st;
+    net.appendChild(li);net.scrollTop=net.scrollHeight;
+  }
+  function note(text){if(!started){net.innerHTML='';started=true}var li=document.createElement('li');li.className='n';li.textContent=text;net.appendChild(li);net.scrollTop=net.scrollHeight}
+  var wait=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+  function fail(status,name){var e=new Error(name||'Erreur');e.status=status;if(name)e.name=name;return e}
+
+  // API simulée (mêmes routes que https://api.aiagent007.fun/api/)
+  async function apiLogin(da,pw){
+    await wait(500);
+    if(offline){line('POST','/api/auth/login/',null,'{ da, password }');throw fail(undefined)}
+    if(da===DEMO.da&&pw===DEMO.password){
+      var token=da+'.'+Date.now()+'.demo';setServerToken(token);saveToken(token);
+      line('POST','/api/auth/login/',200,'{ da, password }');return {token:token,student:STUDENT};
+    }
+    line('POST','/api/auth/login/',401,'{ da, password }');throw fail(401);
+  }
+  async function apiMe(){
+    await wait(400);
+    var t=getToken();
+    var hdr=t?'Authorization: Bearer '+maskToken(t):'(aucun jeton)';
+    if(offline){line('GET','/api/me/',null,hdr);throw fail(undefined)}
+    serverValidToken=readServerToken();
+    if(t&&t===serverValidToken){line('GET','/api/me/',200,hdr);return Object.assign({},STUDENT)}
+    line('GET','/api/me/',401,hdr);
+    clearToken();throw fail(401);
+  }
+
+  function show(page,msg){
+    $('login').hidden=page!=='login';$('connected').hidden=page!=='connected';
+    $('title').textContent=page==='login'?'AgentConnect 007 - Connexion':'AgentConnect 007 - Connecté';
+    $('err').hidden=true;$('info').hidden=!msg;$('info').textContent=msg||'';
+  }
+  function fill(me){
+    $('name').textContent=me?me.name:'';$('daOut').textContent=me?me.da:'';$('group').textContent=me?me.group:'';
+    $('program').textContent=me?me.program:'';$('code').textContent=me?me.code_secret:'';
+  }
+  // Écran connecté : profil reçu de l'écran précédent (aucun appel), sinon chargement de /me.
+  async function openConnected(profile){
+    show('connected');$('profileErr').hidden=true;
+    if(profile){fill(profile);return}
+    // On garde le profil déjà affiché pendant l'actualisation : une panne réseau ne doit pas tout effacer.
+    $('loadingMsg').hidden=false;$('refresh').disabled=true;
+    try{fill(await apiMe())}
+    catch(e){
+      if(e.status===401){fill(null);show('login','Session expirée')}
+      else{$('profileErr').textContent=friendlyError(e,'profile');$('profileErr').hidden=false}
+    }
+    finally{$('loadingMsg').hidden=true;$('refresh').disabled=false}
+  }
+  async function launch(){
+    show('login');$('da').value='';$('pw').value='';
+    if(getToken()){
+      $('info').hidden=false;$('info').textContent='Vérification de la session...';$('loginBtn').disabled=true;
+      try{openConnected(await apiMe())}
+      catch(e){if(e.status===401)show('login','Session expirée');else{show('login');$('err').textContent=friendlyError(e,'profile');$('err').hidden=false}}
+      finally{$('loginBtn').disabled=false}
+    }
+  }
+
+  $('login').addEventListener('submit',async function(e){
+    e.preventDefault();
+    if($('loginBtn').disabled)return;
+    var da=$('da').value.trim(), pw=$('pw').value, err=$('err');
+    err.hidden=true;$('info').hidden=true;
+    var invalid=validateCredentials(da,pw);
+    if(invalid){err.textContent=invalid;err.hidden=false;return}
+    $('loginBtn').disabled=true;$('loginBtn').textContent='Connexion...';
+    try{await apiLogin(da,pw);openConnected()}
+    catch(x){err.textContent=friendlyError(x,'login');err.hidden=false}
+    finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Se connecter'}
+  });
+  $('refresh').addEventListener('click',function(){openConnected()});
+  $('logout').addEventListener('click',function(){clearToken();setServerToken(null);fill(null);show('login')});
+  $('expire').addEventListener('click',function(){
+    setServerToken(null);
+    note('— Le serveur invalide le jeton (expiration) —');
+    if(!$('connected').hidden)openConnected();
+  });
+  $('offline').addEventListener('click',function(){
+    offline=!offline;this.setAttribute('aria-pressed',String(offline));
+    this.textContent=offline?'Rétablir le réseau':'Couper le réseau';
+    note(offline?'— Réseau coupé —':'— Réseau rétabli —');
+  });
+  $('relaunch').addEventListener('click',launch);
+  launch();
+})();
+</script>
+</body>
+</html>
