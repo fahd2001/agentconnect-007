@@ -9,8 +9,10 @@
     "skipLibCheck": true,
     "strict": false,
     "esModuleInterop": true,
-    "lib": ["ES2018", "DOM"]
+    "lib": ["ES2018", "DOM"],
+    "types": ["node"]
   },
+  "include": ["app/**/*.ts", "references.d.ts"],
   "exclude": [
     "node_modules",
     "platforms",
