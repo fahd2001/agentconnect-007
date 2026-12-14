@@ -53,7 +53,6 @@ En relisant le projet, j'ai corrigé plusieurs problèmes :
 
 La simulation web suit les mêmes règles et permet de couper le réseau ou d'expirer le jeton pour voir chaque cas.
 
-Ces améliorations ont été faites avec l'assistance de l'IA (Claude, d'Anthropic).
 
 ![Structure du projet](captures/structure-du-projet.png)
 
